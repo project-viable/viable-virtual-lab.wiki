@@ -1,1 +1,7 @@
-Welcome to the viable-virtual-lab wiki!
+# Welcome to the Viable Virtual Lab wiki!
+
+This project is a web-based simulation framework that intends to provide virtual lab experience to users without access to a physical lab space. The framework is built to allow users the freedom to experiment and make mistakes in a controlled environment, with user mistakes carrying through to future steps and influencing the final result as they would in a real lab environment.
+
+## For Developers
+1. [Contributing to Viable]()
+2. [Architecture of the Code Base]()
