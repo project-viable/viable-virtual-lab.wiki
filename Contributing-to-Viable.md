@@ -1,0 +1,1 @@
+Optional guidelines and practices on contributing code to the repository.
