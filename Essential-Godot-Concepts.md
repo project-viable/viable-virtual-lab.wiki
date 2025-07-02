@@ -4,7 +4,7 @@
 - What Groups are
 - How to make an object, and give it a script
 ## Things Tutorials might not have taught you
-- How to arrange UI nodes (![Layout Presets](layout_presets_image.png) in the editor)
+- How to arrange UI nodes (![Layout Presets](https://github.com/project-viable/viable-virtual-lab/blob/main/docs/guide/layout_presets_image.png) in the editor)
 - How Godot does [Singletons](https://docs.godotengine.org/en/4.3/tutorials/scripting/singletons_autoload.html)
 - What a Z-Index is
 - What [Resources](https://docs.godotengine.org/en/4.3/tutorials/scripting/resources.html) are
