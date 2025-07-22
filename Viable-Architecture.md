@@ -1,1 +1,22 @@
-Viable is currently being developed using Godot and GDScript.
+Viable is currently being developed using Godot and GDScript. Being familiar with Godot will greatly help with understanding this section!
+
+## Components
+We have decided to go with a composition over inheritance approach when it comes to developing in Godot. This allows for more re-usability and modular code, and we dub them as Components.
+
+For example, if an object needs to be draggable, we simply attach a `DragComponent` node. Or, if an object is a container and can hold substances, we attach a `ContainerComponent` node. 
+
+This approach makes it very easy to reuse code and add/remove certain functionality.
+
+Here is a list of Components that are being used and a brief description as to what they do:
+- `DragComponent`: Highlights an object with a yellow outline and allows it to be dragged around.
+- `InteractionArea`: A custom type `Area2d` that is used to detect if other objects are overlapping the object
+- `InteractionComponent`: Used in conjunction with `InteractionArea` and automatically connects the area to the `InteractionHandler` singleton.
+- `ContainerComponent`: 
+## Singletons
+Singletons are scripts that can be accessed anywhere within other scripts. They are essentially Globals and are useful to manage certain states or data of the game.
+
+List of Singletons we use:
+- `GameSettings`: Handles states depending on the user's settings like how long a pop-up should exist for.
+- `GameState`: Keeps track of certain states like if something is currently being dragged or what objects are currently interacting with each other.
+- `Selectables`:
+- `InteractionHandler`: Updates `GameState` interaction variables and is responsible for initiating an interaction between objects.
