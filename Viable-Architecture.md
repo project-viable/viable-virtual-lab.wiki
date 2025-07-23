@@ -5,6 +5,8 @@ We have decided to go with a composition over inheritance approach when it comes
 
 For example, if an object needs to be draggable, we simply attach a `DragComponent` node. Or, if an object is a container and can hold substances, we attach a `ContainerComponent` node. 
 
+In Godot, you can register a new type by giving a script a `class_name` which can then act as custom nodes. It can also be useful for finding nodes by type quickly. Most of the Components mentioned below have a `class_name` and is what allows them to be added as a node in the scene tree.
+
 This approach makes it very easy to reuse code and add/remove certain functionality.
 
 Here is a list of Components that are being used and a brief description as to what they do:
@@ -12,6 +14,7 @@ Here is a list of Components that are being used and a brief description as to w
 - `InteractionArea`: A custom type `Area2d` that is used to detect if other objects are overlapping the object
 - `InteractionComponent`: Used in conjunction with `InteractionArea` and automatically connects the area to the `InteractionHandler` singleton.
 - `ContainerComponent`: 
+
 ## Singletons
 Singletons are scripts that can be accessed anywhere within other scripts. They are essentially Globals and are useful to manage certain states or data of the game.
 
@@ -20,3 +23,7 @@ List of Singletons we use:
 - `GameState`: Keeps track of certain states like if something is currently being dragged or what objects are currently interacting with each other.
 - `Selectables`:
 - `InteractionHandler`: Updates `GameState` interaction variables and is responsible for initiating an interaction between objects.
+
+
+
+
