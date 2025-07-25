@@ -10,10 +10,12 @@ In Godot, you can register a new type by giving a script a `class_name` which ca
 This approach makes it very easy to reuse code and add/remove certain functionality.
 
 Here is a list of Components that are being used and a brief description as to what they do:
-- `DragComponent`: Highlights an object with a yellow outline and allows it to be dragged around.
+- `SelectableCanvasGroup`: Provides functionality for determining whether any child sprites are being hovered by the mouse and allows them to be outlined. *Does not do anything by itself*.
+- `SelectableComponent`: Highlights a specified `SelectableCanvasGroup` when it's being hovered and allows it to be clicked. Only the topmost visible one will be highlighted and clickable.
+- `DragComponent`: Derives from `SelectableComponent`. Allows an object to be dragged and dropped.
 - `InteractionArea`: A custom type `Area2d` that is used to detect if other objects are overlapping the object
 - `InteractionComponent`: Used in conjunction with `InteractionArea` and automatically connects the area to the `InteractionHandler` singleton.
-- `ContainerComponent`: 
+- `ContainerComponent`: Maintains a list of stored substances. Allows mixing and heating, and provides functionality for adding and taking substances from the container.
 
 ## Singletons
 Singletons are scripts that can be accessed anywhere within other scripts. They are essentially Globals and are useful to manage certain states or data of the game.
@@ -21,7 +23,7 @@ Singletons are scripts that can be accessed anywhere within other scripts. They 
 List of Singletons we use:
 - `GameSettings`: Handles states depending on the user's settings like how long a pop-up should exist for.
 - `GameState`: Keeps track of certain states like if something is currently being dragged or what objects are currently interacting with each other.
-- `Selectables`:
+- `Selectables`: Manages `SelectableComponents`, ensuring that only the topmost one is clickable.
 - `InteractionHandler`: Updates `GameState` interaction variables and is responsible for initiating an interaction between objects.
 
 
