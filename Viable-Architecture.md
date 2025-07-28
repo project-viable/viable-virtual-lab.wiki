@@ -26,6 +26,7 @@ List of Singletons we use:
 - `Selectables`: Manages `SelectableComponents`, ensuring that only the topmost one is clickable.
 - `InteractionHandler`: Updates `GameState` interaction variables and is responsible for initiating an interaction between objects.
 
-
+## Camera System
+In some cases, the camera needs to zoom in and change position. This is handled using the `TransitionCamera` camera node. This camera should always be the active camera. The camera system utilizes other `Camera2d` nodes for the `TransitionCamera` to base its zoom and position properties off of. This is done by setting the `GameState.target_camera` to a specific `Camera2d`. For example, the Microwave has a camera node attached to it to represent what it looks like when zoomed in. When the `GameState.target_camera` is set to this camera, the `TransitionCamera` will know the zoom value and position, and transition to a zoomed in view of the Microwave.
 
 
