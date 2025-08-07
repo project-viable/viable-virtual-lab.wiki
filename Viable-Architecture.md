@@ -15,6 +15,37 @@ Here is a list of Components that are being used and a brief description as to w
 - `InteractableArea`: A custom type `Area2d` that is used to detect if other objects are overlapping the object and automatically connects the body to the `Interaction` singleton. The script attached to this is where interaction logic should be handled.
 - `ContainerComponent`: Maintains a list of stored substances. Allows mixing and heating, and provides functionality for adding and taking substances from the container.
 
+## Node conventions
+Many object-oriented languages have some concept of an "interface", i.e., a type-safe way of expressing that an object implements a particular set of behaviors. Godot does not have interfaces, so we instead achieve this through particular arrangements of nodes.
+
+One of the most important node types is `DragComponent`, which allows an object to be picked up and put down by the user and plays an important role in interaction handling. It has two exported variables that need to be set to other nodes in order to function:
+- `body` (of type `LabBody`) is the object that will follow the mouse when the `DragComponent` is active.
+- `interact_canvas_group` (of type `SelectableCanvasGroup`) is a `CanvasGroup` whose children will be outlined when hovered with the mouse, and that can be clicked to activate the `DragComponent`. Generally, these nodes will be arranged like this:
+
+```
+○ LabBody
+│
+├─○ SelectableCanvasGroup
+│ │
+│ ├─○ Sprite2D
+│ │
+│ └─○ Sprite2D2
+│
+└─○ DragComponent (body: $%LabBody, interact_canvas_group: $%SelectableCanvasGroup)
+```
+
+Despite the fact that the `DragComponent` is the primary driver of the drag behavior, it is the `LabBody` that is considered the "root" of the object. By convention, any nodes that provide extra behavior to a `LabBody` should be made direct children of it. For example, the `DragComponent` here is the direct child of the `LabBody` it controls. Note that since the `DragComponent` has the nodes it depends on injected into exported variables, it will still work even when not made a direct child of the object. However, other systems *require* that certain nodes be made children of a `LabBody` in order to work.
+
+A `ContainerComponent` is a node type that keeps track of a set of stored substances and their amounts. Any `LabBody` with a `ContainerComponent` as a direct child is considered to be a container whose contents are stored in that `ContainerComponent`. For example, let's say you are writing code for a microwave and have access to a `LabBody` `b` that has been placed into the microwave. Then you might write code like this to heat up the container:
+```gdscript
+# Gen an array of children of `b` of type `ContainerComponent`.
+var containers := b.find_children("", "ContainerComponent", false)
+
+if containers:
+    # The object has a container component as a child, so we can heat it up through that.
+    containers[0].temperature += 10
+```
+
 ## Singletons
 Singletons are scripts that can be accessed anywhere within other scripts. They are essentially Globals and are useful to manage certain states or data of the game.
 
