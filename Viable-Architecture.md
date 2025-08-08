@@ -53,6 +53,106 @@ List of Singletons we use:
 - `GameSettings`: Handles states depending on the user's settings like how long a pop-up should exist for.
 - `Interaction`: Handles what to do when the user's mouse is hovered over an interactable object, user input when clicking on an interactable, and also object to object interactions.
 
+## Interaction
+The interaction system aims to solve three main problems:
+1. When the user makes an input (by pressing a mouse button or keyboard key or something), it should only do *one* thing. E.g., if they are holding a graduated cylinder over multiple flasks and attempt to pour, then the graduated cylinder should only pour into one of the other containers.
+2. There should be some way of meaningfully prioritizing some interactions over others. For example, when picking up an object, the topmost one should almost always be prioritized over objects under it.
+3. It should be possible to know what interaction is going to take place before it happens, so that it can be displayed to the user in the form of button prompts or outlined sprites or whatever. It should also be flexible enough to support multiple different indication methods.
+
+Godot already has a built-in way of solving problem 1. By catching input in the `_unhandled_input` function and calling `Viewport.set_input_as_handled`, the input event will not propagate any further and will only be used by the current node. However, this fails to solve problem 2, since the only deciding factor in what node receives the input is the tree order of the nodes. It also doesn't solve problem 3, since the input handling node is not decided until the input is actually made.
+
+Our solution is to introduce a singleton, `Interaction`, that acts as a mediator for all interactions and provides access to the current state of the interaction system. There are also three different types of nodes (which I will refer to as "interaction nodes") that are managed by `Interaction` and can be extended to add interaction functionality to something:
+- An `InteractableComponent` can be interacted with only when the user is not currently dragging an object. This includes `DragComponent`s themselves, which are clickable when the mouse is hovering over them. These should also be used for anything that behaves like a button or lever or something. As a special case, the currently active `DragComponent` is allowed to interact, to allow the user to click to set it down.
+- An `InteractableArea` is an `Area2D` that can only be interacted with if the user is dragging an object and that object is currently overlapping the area. For example, the microwave has one of these, which allows the user to place objects into it.
+- A `UseComponent` is added as a child of a `LabBody`, and can perform interactions either entirely by itself or with a hovered `InteractableArea` as a target. One of these might be used, for example, to add scooping functionality to a scoopula.
+
+Any *potential* interaction that could occur is represented by an instance of the `InteractInfo` class, which has two main variables:
+- `kind` is of the enum type `InteractInfo.Kind` and describes the input that will activate the interaction. Currently, there are two possible interaction kinds: `InteractInfo.Kind.PRIMARY` is a left mouse click, and `InteractInfo.Kind.SECONDARY` is a right mouse click.
+- `description` is a string that describes what the interaction will do. This makes it possible to display button prompts that show what different interactions will do.
+
+All of the interaction node types include a `get_interactions` function, which returns an array of `InteractInfo` representing all of the possible interactions it can perform at the moment. For example, let's say we have a knob that can be pulled with left click and pushed with right click, and is implemented using an `InteractableComponent`. Then our override of `get_interactions` would look like this:
+
+```gdscript
+func get_interactions() -> Array[InteractInfo]:
+    return [
+        # Represents a left click with the description "Pull knob"
+        InteractInfo.new(InteractInfo.Kind.PRIMARY, "Pull knob"),
+
+        # Represents a right click with the description "Push knob"
+        InteractInfo.new(InteractInfo.Kind.SECONDARY, "Push knob"),
+    ]
+```
+
+`Interactions` will call this function on every interaction node that is eligible to be interacted with, and will select the "best" interaction of each kind as a potential interaction target. When an interaction node becomes the potential target of an interaction, the `start_targeting` function will be called on it with the appropriate interaction kind. When the node is no longer a potential target of an interaction, the `stop_targeting` function will be called.
+
+Returning to the pushable/pullable knob example, let's say we have two sprites, `up_arrow_sprite` and `down_arrow_sprite`, which should be made visible when the knob can be pulled or pushed, respectively. Then this might be handled like this:
+
+```gdscript
+# `kind` is the kind of interaction this has started being a potential target for.
+# For example, if `kind` is `PRIMARY`, then this component has become the target for
+# the left click interaction, so clicking left click would cause the knob to be pulled.
+# This is called when the user starts hovering over the knob.
+func start_targeting(kind: InteractInfo.Kind) -> void:
+    match kind:
+        InteractInfo.Kind.PRIMARY: up_arrow_sprite.show()
+        InteractInfo.Kind.SECONDARY: down_arrow_sprite.show()
+
+# Called when the user stops hovering over the knob.
+func stop_targeting(kind: InteractInfo.Kind) -> void:
+    match kind:
+        InteractInfo.Kind.PRIMARY: up_arrow_sprite.hide()
+        InteractInfo.Kind.SECONDARY: down_arrow_sprite.hide()
+```
+
+Finally, we have the `start_interact` and `stop_interact` functions, which are automatically called whenever the button is pressed or released, respectively (only if the node is currently a potential target). Note that once a button is pressed down, the target for that interaction will never change until the button is released, even if the user starts mousing over something else that would normally be interactable. This makes it possible to implement behavior that allows the button to be held down.
+
+If the interaction is just supposed to activate immediately when the button is pressed, then this should just be handled in `start_interact`. For the knob example, it might be written like this:
+
+```gdscript
+func start_interact(kind: InteractInfo.Kind) -> void:
+    match kind:
+        InteractInfo.Kind.PRIMARY:
+            # ... Code to pull the knob ...
+        InteractInfo.Kind.SECONDARY:
+            # ... Code to push the knob ...
+```
+
+There are a few differences between the other interaction node types to consider. I recommend looking at their code (in `interactable_component.gd`, `interactable_area.gd`, and `use_component.gd`) for a better understanding.
+- In `UseComponent`, `start_interact` and `stop_interact` are instead called `start_use` and `stop_use`. This is to emphasize the fact this interaction is the object being "used" on something. However, this is kind of confusing, so it is subject to change.
+- Most of the aforementioned functions in `UseComponent` (including `get_interactions`) take an additional `InteractableArea` argument denoting the are that the interaction will be performed on. For each `UseComponent` on the currently dragged object (yes there can be multiple `UseComponent`s on the same object), `Interaction` will call `get_interactions` for every `InteractableArea` currently overlapping the object and select the best ones.
+- In order to access the object currently being dragged, you can use `Interaction.active_drag_component`, which will be null if nothing is being dragged. This is probably necessary in an `InteractableArea`, since its functions don't otherwise get passed the dragged object.
+
+Since a `UseComponent` can act on *any* `InteractableArea`, it is sometimes useful to define `InteractableArea`s that don't provide any functionality themselves. For example, we might want to define a `SubstanceArea` node that can be used by any `UseComponent` to have access to a container:
+
+```gdscript
+class_name SubstanceArea
+extends InteractableArea
+
+# The `UseComponent` can access the associated `ContainerComponent` through this variable.
+@export var container: ContainerComponent
+```
+
+Then we can define a `ScoopUseComponent` that allows us to left click to scoop from any container with a `SubstanceArea`:
+
+```gdscript
+class_name ScoopUseComponent
+extends UseComponent
+
+# Container associated with this object, which the substance will be scooped into.
+@export var container: ContainerComponent
+
+func get_interactions(area: InteractableArea) -> Array[InteractInfo]:
+    if area is SubstanceArea: return [InteractInfo.new(InteractInfo.Kind.PRIMARY, "Scoop")]
+    else: return []
+
+# Since `get_interactions` only returns a `PRIMARY` interaction, we don't need to check what `kind` is.
+func start_use(area: InteractableArea, _kind: InteractInfo.Kind) -> void:
+    # Take 5 mL from the target container. We know for sure that `area` is a `SubstanceArea`,
+    # since we checked in `get_interactions`.
+    container.add(area.container.take_volume(5))
+```
+
+
 ## Camera System
 In some cases, the camera needs to zoom in and change position. This is handled using the `TransitionCamera` camera node. This camera should always be the active camera. The camera system utilizes other `Camera2d` nodes for the `TransitionCamera` to base its zoom and position properties off of. This is done by setting the `GameState.target_camera` to a specific `Camera2d`. For example, the Microwave has a camera node attached to it to represent what it looks like when zoomed in. When the `GameState.target_camera` is set to this camera, the `TransitionCamera` will know the zoom value and position, and transition to a zoomed in view of the Microwave.
 
