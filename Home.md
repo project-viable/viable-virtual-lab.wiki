@@ -6,3 +6,7 @@ This project is a web-based simulation framework that intends to provide virtual
 1. [Essential Godot Concepts](https://github.com/project-viable/viable-virtual-lab/wiki/Essential-Godot-Concepts) - Recommended if it's your first time working with Godot
 2. [Contributing to Viable](https://github.com/project-viable/viable-virtual-lab/wiki/Contributing-to-Viable)
 3. [Architecture of the Code Base](https://github.com/project-viable/viable-virtual-lab/wiki/Viable-Architecture)
+
+
+## For UX Designers
+[UX Design Doc](https://github.com/project-viable/viable-virtual-lab/wiki/UX-Design-Docs)
