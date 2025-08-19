@@ -153,6 +153,33 @@ func start_use(area: InteractableArea, _kind: InteractInfo.Kind) -> void:
 ```
 
 
+## Containers and Substances
+Abstractly, a `ContainerComponent` node represents a container that can contain some amount of zero or more substances. Consider, for example, a flask. The simplified tree of a flask might look something like this:
+
+```
+○ Flask
+│
+└─○ ContainerComponent
+```
+
+Conceptually, a flask is an object that is also a container. So by convention, we put a `ContainerComponent` as a child of the flask's root node, and it becomes a container. But an object may also be *multiple* containers. Consider, for example, a (small) ice cube tray with four different compartments for water. While the ice cube tray is a single object, it has four distinct "containers" in it that don't spill into each other (assuming you don't overfill them). This might be represented like this:
+
+```
+○ IceCubeTray
+│
+├─○ ContainerComponent1
+│
+├─○ ContainerComponent2
+│
+├─○ ContainerComponent3
+│
+└─○ ContainerComponent4
+```
+
+The ice cube tray is still a single object, but it has four different containers in it, each of which can store its own set of substances. So we attach four different containers to the object as `ContainerComponent`s.
+
+By itself, a `ContainerComponent` doesn't do very much. It's not in any way visible in the simulation, it can't be poured, and it can't be scooped. However, it *does* keep track of temperature and some form of turbulence (to allow mixing) and simulates behavior and interaction between the contained substances. It also provides a single interface for anything that wants to interact with a container in a generic way.
+
 ## Camera System
 In some cases, the camera needs to zoom in and change position. This is handled using the `TransitionCamera` camera node. This camera should always be the active camera. The camera system utilizes other `Camera2d` nodes for the `TransitionCamera` to base its zoom and position properties off of. This is done by setting the `GameState.target_camera` to a specific `Camera2d`. For example, the Microwave has a camera node attached to it to represent what it looks like when zoomed in. When the `GameState.target_camera` is set to this camera, the `TransitionCamera` will know the zoom value and position, and transition to a zoomed in view of the Microwave.
 
