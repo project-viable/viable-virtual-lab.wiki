@@ -47,7 +47,7 @@ if containers:
 ```
 
 ## Singletons
-Singletons are scripts that can be accessed anywhere within other scripts. They are essentially Globals and are useful to manage certain states or data of the game.
+[Singletons](https://docs.godotengine.org/en/4.4/tutorials/scripting/singletons_autoload.html) are scripts that can be accessed anywhere within other scripts. They are essentially Globals and are useful to manage certain states or data of the game.
 
 List of Singletons we use:
 - `GameSettings`: Handles states depending on the user's settings like how long a pop-up should exist for.
