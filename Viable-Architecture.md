@@ -38,13 +38,24 @@ Despite the fact that the `DragComponent` is the primary driver of the drag beha
 
 A `ContainerComponent` is a node type that keeps track of a set of stored substances and their amounts. Any `LabBody` with a `ContainerComponent` as a direct child is considered to be a container whose contents are stored in that `ContainerComponent`. For example, let's say you are writing code for a microwave and have access to a `LabBody` `b` that has been placed into the microwave. Then you might write code like this to heat up the container:
 ```gdscript
-# Gen an array of children of `b` of type `ContainerComponent`.
+# Get an array of children of `b` of type `ContainerComponent`.
 var containers := b.find_children("", "ContainerComponent", false)
 
 if containers:
     # The object has a container component as a child, so we can heat it up through that.
     containers[0].temperature += 10
 ```
+
+## Group namespaces
+As an example, let's consider the attachment feature, which uses [groups](https://docs.godotengine.org/en/4.4/tutorials/scripting/groups.html) to mark which objects can be attached to which attachment areas. E.g., the pipette stand is set to only accept objects in the `attachment:pipette` group. The pipette is then added to that group to allow it to be attached to the pipette stand.
+
+Since any object can have its own custom attachment points, the amount of total possible attachment points is theoretically infinite. So to avoid collisions with other groups not related to attachments, we prefix all attachment groups with `attachment:`. You can think of `attachment` as being a sort of namespace for groups.
+
+By convention, any feature `<feature>` that has multiple groups associated with it should namespace its groups by giving them names in the form `<feature>:<group>`. The namespace should also be added to the [groups](#Groups) section of this wiki.
+
+## Groups
+- `attachment:*`: specifies whether an object can be attached to an `AttachmentInteractableArea`. This group might be either whitelisted or blacklisted for any given `AttachmentInteractableArea`.
+- `emptyable`: a container that can be emptied into the biohazard bin.
 
 ## Singletons
 [Singletons](https://docs.godotengine.org/en/4.4/tutorials/scripting/singletons_autoload.html) are scripts that can be accessed anywhere within other scripts. They are essentially Globals and are useful to manage certain states or data of the game.
