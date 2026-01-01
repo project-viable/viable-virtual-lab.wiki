@@ -212,7 +212,7 @@ Since this lab has been planned with the intent of simulating a real laboratory 
 
 In some cases, the camera needs to zoom in and change position. This is handled using the `TransitionCamera` camera node. This camera should always be the active camera. Zooming the camera in and out does not happen automatically. When  hovering their mouse over an object that has the `ZoomSelectableArea` node attached, users are prompted to hit the Space bar on their keyboards which serves as an "inspect" button to allow for zoom in/zoom out functionality. The camera system utilizes other `Camera2d` nodes for the `TransitionCamera` to base its zoom and position properties off of. This is done by setting the `GameState.target_camera` to a specific `Camera2d`. For example, the Microwave has a camera node attached to it to represent what it looks like when zoomed in. When the `GameState.target_camera` is set to this camera, the `TransitionCamera` will know the zoom value and position, and transition to a zoomed in view of the Microwave. 
 
-##Subscene System
+## Subscene System
 The subscene system is a special type of Camera2D that provides an extremely close up view of an object. For example, when loading DNA samples into wells made in a gel mold, a subscene opens for users to view that process up close for better precision. Subscenes are shown in a box in  the middle of the screen rather than filling the whole viewport. Rather than being enabled using the `Camera2D.make_current` method, it is enabled via the `Subscenes` singleton. The `SubsceneCamera` explicitly dictates the size and scale of the subscene viewport through the `display_size` variable using local coordinates.
 
 ## Scoopula System
